@@ -1,7 +1,57 @@
-<h2>Quản lý danh mục</h2>
-<p>Số lượng danh mục: <?= count($categories) ?></p>
-<?php if (!empty($error)): ?>
-    <div class="alert alert-danger">
-        <?= htmlspecialchars($error) ?>
-    </div>
+<?php
+$messages = [
+    "created"       => ["success", "Thêm danh mục thành công."],
+    "updated"       => ["success", "Cập nhật danh mục thành công."],
+    "deleted"       => ["success", "Xóa danh mục thành công."],
+    "delete_failed" => ["danger", "Không thể xóa danh mục."],
+    "in_use"        => ["danger", "Không thể xóa danh mục đang chứa sản phẩm."],
+    "not_found"     => ["danger", "Danh mục không tồn tại."],
+    "load_failed"   => ["danger", "Không thể tải dữ liệu danh mục."],
+];
+$message = $messages[$_GET["mess"] ?? ""] ?? null;
+?>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Quản lý danh mục</h2>
+    <a href="index.php?page=category&action=create" class="btn btn-primary">Thêm danh mục</a>
+</div>
+
+<?php if ($message): ?>
+    <div class="alert alert-<?= $message[0] ?>"><?= $message[1] ?></div>
 <?php endif; ?>
+
+<?php if (!empty($error)): ?>
+    <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
+<?php endif; ?>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>ID</th>
+                <th>Tên danh mục</th>
+                <th>Slug</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($categories as $category): ?>
+                <tr>
+                    <td><?= $category->id ?></td>
+                    <td><?= htmlspecialchars($category->name) ?></td>
+                    <td><?= htmlspecialchars($category->slug ?? "") ?></td>
+                    <td><?= $category->status == 1 ? "Hoạt động" : "Ngừng hoạt động" ?></td>
+                    <td>
+                        <a href="index.php?page=category&action=edit&id=<?= $category->id ?>"
+                           class="btn btn-warning btn-sm">Sửa</a>
+                        <form method="POST" action="index.php?page=category&action=delete" class="d-inline"
+                              onsubmit="return confirm('Bạn có muốn xóa danh mục này?')">
+                            <input type="hidden" name="id" value="<?= $category->id ?>">
+                            <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>

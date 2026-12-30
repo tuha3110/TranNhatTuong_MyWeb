@@ -7,30 +7,31 @@ require_once PROJECT_ROOT . "/controllers/admin/ProductController.php";
 require_once PROJECT_ROOT . "/controllers/admin/UserController.php";
 
 $page = $_GET["page"] ?? "dashboard";
+$action = $_GET["action"] ?? "index";
 
-switch ($page) {
-    case "dashboard":
-        $controller = new DashboardController();
-        $controller->index();
-        break;
-    case "category":
-        $controller = new CategoryController();
-        $controller->index();
-        break;
-    case "brand":
-        $controller = new BrandController();
-        $controller->index();
-        break;
-    case "product":
-        $controller = new ProductController();
-        $controller->index();
-        break;
-    case "user":
-        $controller = new UserController();
-        $controller->index();
-        break;
-    default:
-        http_response_code(404);
-        echo "Trang không tồn tại.";
-        break;
+// Controller và các action được phép của từng trang
+$crud = ["index", "create", "store", "edit", "update", "delete"];
+$routes = [
+    "dashboard" => [DashboardController::class, ["index"]],
+    "category"  => [CategoryController::class, $crud],
+    "brand"     => [BrandController::class, $crud],
+    "product"   => [ProductController::class, ["index"]],
+    "user"      => [UserController::class, $crud],
+];
+
+if (!isset($routes[$page])) {
+    http_response_code(404);
+    echo "Trang không tồn tại.";
+    exit;
 }
+
+[$class, $actions] = $routes[$page];
+
+if (!in_array($action, $actions, true)) {
+    http_response_code(404);
+    echo "Chức năng không tồn tại.";
+    exit;
+}
+
+$controller = new $class();
+$controller->$action();
